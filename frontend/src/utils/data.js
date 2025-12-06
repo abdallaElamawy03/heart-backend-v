@@ -57,44 +57,8 @@ export const dummyAnalysisResults = [
   },
 ];
 
-// Dummy previous scans
-export const dummyPreviousScans = [
-  {
-    id: "scan_001",
-    date: "Mar 15, 2024",
-    patientName: "John Smith",
-    diagnosis: "Normal Findings",
-    confidence: 99.2,
-    scanType: "X-Ray",
-    status: "normal",
-  },
-  {
-    id: "scan_002",
-    date: "Jan 22, 2024",
-    patientName: "Sarah Williams",
-    diagnosis: "Mild Cardiomegaly",
-    confidence: 96.5,
-    scanType: "CT Scan",
-    status: "abnormal",
-  },
-  {
-    id: "scan_003",
-    date: "Nov 5, 2023",
-    patientName: "Michael Chen",
-    diagnosis: "Normal Findings",
-    confidence: 98.1,
-    scanType: "MRI",
-    status: "normal",
-  },
-];
-
 // Function to get random analysis result
 export const getRandomAnalysisResult = () => {
   const randomIndex = Math.floor(Math.random() * dummyAnalysisResults.length);
   return dummyAnalysisResults[randomIndex];
-};
-
-// Function to simulate API delay
-export const simulateAPIDelay = (ms = 2000) => {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 };

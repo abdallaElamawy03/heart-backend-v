@@ -1,7 +1,6 @@
 const express = require("express");
 require("dotenv").config();
 const app = express();
-const path = require("path");
 const { logger, logEvents } = require("./middleware/logger");
 const errorHandler = require("./middleware/errorHandler");
 const cookieParser = require("cookie-parser");
@@ -12,28 +11,18 @@ const connectDB = require("./config/dbConn");
 const mongoose = require("mongoose");
 
 app.use(express.json());
-
-app.use(express.static("public"));
 app.use(logger);
 app.use(cookieParser());
 app.use(cors(corsOptions));
 
 console.log(process.env.NODE_ENV);
 
-app.use("/", require("./routes/root"));
 app.use("/auth", require("./routes/authRoutes"));
 app.use("/users", require("./routes/userRoutes"));
 app.use("/reports", require("./routes/reportRoutes"));
 
 app.all("*", (req, res) => {
-  res.status(404);
-  if (req.accepts("html")) {
-    res.sendFile(path.join(__dirname, "views", "404.html"));
-  } else if (req.accepts("json")) {
-    res.json({ message: "404 not found" });
-  } else {
-    res.type("txt").send("404 not found");
-  }
+  res.status(404).json({ message: "404 not found" });
 });
 app.use(errorHandler);
 // Database connection

@@ -12,7 +12,10 @@ router
   .post(users.createNewUser)
   .delete(verifyjwt, users.deleteUser);
 // .patch(users.updateuser)//update method
-router.route("/profile").get(verifyjwt, users.getUserProfile);
+router
+  .route("/profile")
+  .get(verifyjwt, users.getUserProfile)
+  .patch(verifyjwt, users.updateUserProfile);
 router.route("/:id").patch(users.updateuser).get(users.getUser);
 /**
  * @swagger

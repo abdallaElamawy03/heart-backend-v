@@ -8,6 +8,22 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  firstName: {
+    type: String,
+    default: "",
+  },
+  lastName: {
+    type: String,
+    default: "",
+  },
+  email: {
+    type: String,
+    default: "",
+  },
+  bio: {
+    type: String,
+    default: "",
+  },
   roles: {
     type: [String],
     default: ["user"],
@@ -31,6 +47,10 @@ const userSchema = new mongoose.Schema({
   location: {
     type: String,
     default: "",
+  },
+  platformUsageCount: {
+    type: Number,
+    default: 0,
   },
   createdAt: {
     type: Date,

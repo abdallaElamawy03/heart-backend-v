@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import useAuth from "../hooks/useAuth";
 import useTheme from "../hooks/useTheme";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getRandomAnalysisResult } from "../utils/dummyData";
 import "./App.css";
 
 const CardiacDiagnosis = () => {
@@ -18,32 +19,62 @@ const CardiacDiagnosis = () => {
   const [scanType, setScanType] = useState("");
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [diagnosisResult, setDiagnosisResult] = useState(null);
-  const [previousScans, setPreviousScans] = useState([
-    {
-      date: "Mar 15, 2023",
-      diagnosis: "Normal Findings",
-      confidence: "99.2%",
-      scanType: "Chest X-Ray",
-    },
-    {
-      date: "Jan 22, 2023",
-      diagnosis: "Mild Cardiomegaly",
-      confidence: "96.5%",
-      scanType: "Chest X-Ray",
-    },
-    {
-      date: "Nov 5, 2022",
-      diagnosis: "Normal Findings",
-      confidence: "98.1%",
-      scanType: "CT Scan",
-    },
-  ]);
+  const [previousScans, setPreviousScans] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [loadingScans, setLoadingScans] = useState(true);
+  const [showResultModal, setShowResultModal] = useState(false);
+  const [showErrorModal, setShowErrorModal] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const navigate = useNavigate();
   const { auth } = useAuth();
   const axiosPrivate = useAxiosPrivate();
+
+  // Fetch previous scans on component mount
+  useEffect(() => {
+    const fetchPreviousScans = async () => {
+      try {
+        setLoadingScans(true);
+        const response = await axiosPrivate.get("/reports");
+
+        if (response?.data?.reports) {
+          // Format reports for display - take last 3
+          const formattedScans = response.data.reports
+            .slice(0, 3)
+            .map((report) => ({
+              date: new Date(report.createdAt).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              }),
+              diagnosis: report.diagnosis,
+              confidence: `${report.confidence}%`,
+              scanType: getScanTypeLabel(report.scanType),
+              patientName: report.patientName,
+            }));
+          setPreviousScans(formattedScans);
+        }
+      } catch (error) {
+        console.error("Error fetching previous scans:", error);
+        setPreviousScans([]);
+      } finally {
+        setLoadingScans(false);
+      }
+    };
+
+    fetchPreviousScans();
+  }, [axiosPrivate]);
+
+  const getScanTypeLabel = (type) => {
+    const labels = {
+      xray: "X-Ray",
+      ct: "CT Scan",
+      mri: "MRI",
+      ecg: "Echocardiogram",
+    };
+    return labels[type] || type;
+  };
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -74,7 +105,7 @@ const CardiacDiagnosis = () => {
   const handleFile = (file) => {
     // Validate file size (50MB max)
     if (file.size > 50 * 1024 * 1024) {
-      alert(t("cardiacDiagnosis.uploadSection.errors.fileSize"));
+      console.error("File size exceeds 50MB limit");
       return;
     }
 
@@ -108,35 +139,73 @@ const CardiacDiagnosis = () => {
     e.preventDefault();
 
     if (!selectedImage) {
-      alert(t("cardiacDiagnosis.uploadSection.errors.uploadFailed"));
+      setErrorMessage("Please upload a cardiac scan image before analyzing.");
+      setShowErrorModal(true);
       return;
     }
 
-    if (!age || !gender || !scanType) {
-      alert(t("cardiacDiagnosis.patientInfo.title"));
+    if (!patientName || !age || !gender || !scanType) {
+      setErrorMessage(
+        "Please fill in all required patient information fields (Name, Age, Gender, and Scan Type)."
+      );
+      setShowErrorModal(true);
       return;
     }
 
     setLoading(true);
 
     try {
-      // Simulate API call
-      setTimeout(() => {
-        setDiagnosisResult({
-          diagnosis: "Normal Findings",
-          confidence: 98.7,
-          details:
-            "No significant abnormalities detected in the cardiac region.",
-          recommendations: [
-            "Continue regular monitoring",
-            "Maintain healthy lifestyle",
-            "Follow-up in 6 months",
-          ],
-        });
-        setLoading(false);
-      }, 2000);
+      // Simulate AI analysis with dummy data
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      // Get random AI result
+      const aiResult = getRandomAnalysisResult();
+
+      // Save the report to backend
+      const reportData = {
+        patientName,
+        age: parseInt(age),
+        gender,
+        scanType,
+        clinicalNotes,
+        diagnosis: aiResult.diagnosis,
+        confidence: aiResult.confidence,
+        status: aiResult.status,
+        riskLevel: aiResult.riskLevel,
+        details: aiResult.details,
+        recommendations: aiResult.recommendations,
+        imageUrl: imagePreview || "",
+      };
+
+      const response = await axiosPrivate.post("/reports", reportData);
+
+      if (response?.data) {
+        // Show the result in modal
+        setDiagnosisResult(aiResult);
+        setShowResultModal(true);
+
+        // Refresh previous scans
+        const scansResponse = await axiosPrivate.get("/reports");
+        if (scansResponse?.data?.reports) {
+          const formattedScans = scansResponse.data.reports
+            .slice(0, 3)
+            .map((report) => ({
+              date: new Date(report.createdAt).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              }),
+              diagnosis: report.diagnosis,
+              confidence: `${report.confidence}%`,
+              scanType: getScanTypeLabel(report.scanType),
+              patientName: report.patientName,
+            }));
+          setPreviousScans(formattedScans);
+        }
+      }
     } catch (error) {
       console.error("Error during diagnosis:", error);
+    } finally {
       setLoading(false);
     }
   };
@@ -307,207 +376,9 @@ const CardiacDiagnosis = () => {
             </div>
           </div>
 
-          {/* Patient Information */}
-          <div
-            className="rounded-2xl p-6 border"
-            style={{
-              background: theme === "dark" ? "rgba(30, 41, 59, 0.5)" : "#fff",
-              borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
-            }}
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-                }}
-              >
-                <i className="fas fa-user-injured text-white"></i>
-              </div>
-              <h2
-                className="text-xl font-bold"
-                style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
-              >
-                {t("cardiacDiagnosis.patientInfo.title")}
-              </h2>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Patient Name */}
-              <div>
-                <label
-                  className="block text-sm font-medium mb-2"
-                  style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
-                >
-                  Patient Name
-                </label>
-                <input
-                  type="text"
-                  value={patientName}
-                  onChange={(e) => setPatientName(e.target.value)}
-                  placeholder="Enter patient full name"
-                  className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-                  style={{
-                    background:
-                      theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
-                    borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                    color: theme === "dark" ? "#fff" : "#0f172a",
-                  }}
-                />
-              </div>
-
-              {/* Age */}
-              <div>
-                <label
-                  className="block text-sm font-medium mb-2"
-                  style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
-                >
-                  {t("cardiacDiagnosis.patientInfo.age")}
-                </label>
-                <input
-                  type="number"
-                  value={age}
-                  onChange={(e) => setAge(e.target.value)}
-                  placeholder={t("cardiacDiagnosis.patientInfo.agePlaceholder")}
-                  className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-                  style={{
-                    background:
-                      theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
-                    borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                    color: theme === "dark" ? "#fff" : "#0f172a",
-                  }}
-                />
-              </div>
-
-              {/* Gender */}
-              <div>
-                <label
-                  className="block text-sm font-medium mb-2"
-                  style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
-                >
-                  {t("cardiacDiagnosis.patientInfo.gender")}
-                </label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-                  style={{
-                    background:
-                      theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
-                    borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                    color: theme === "dark" ? "#fff" : "#0f172a",
-                  }}
-                >
-                  <option value="">
-                    {t("cardiacDiagnosis.patientInfo.selectGender")}
-                  </option>
-                  <option value="male">
-                    {t("cardiacDiagnosis.patientInfo.male")}
-                  </option>
-                  <option value="female">
-                    {t("cardiacDiagnosis.patientInfo.female")}
-                  </option>
-                </select>
-              </div>
-
-              {/* Scan Type */}
-              <div>
-                <label
-                  className="block text-sm font-medium mb-2"
-                  style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
-                >
-                  {t("cardiacDiagnosis.patientInfo.scanType")}
-                </label>
-                <select
-                  value={scanType}
-                  onChange={(e) => setScanType(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-                  style={{
-                    background:
-                      theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
-                    borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                    color: theme === "dark" ? "#fff" : "#0f172a",
-                  }}
-                >
-                  <option value="">
-                    {t("cardiacDiagnosis.patientInfo.selectScanType")}
-                  </option>
-                  <option value="xray">
-                    {t("cardiacDiagnosis.patientInfo.xRay")}
-                  </option>
-                  <option value="ct">
-                    {t("cardiacDiagnosis.patientInfo.ctScan")}
-                  </option>
-                  <option value="mri">
-                    {t("cardiacDiagnosis.patientInfo.mri")}
-                  </option>
-                  <option value="ecg">
-                    {t("cardiacDiagnosis.patientInfo.ecg")}
-                  </option>
-                </select>
-              </div>
-
-              {/* Clinical Notes */}
-              <div>
-                <label
-                  className="block text-sm font-medium mb-2"
-                  style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
-                >
-                  {t("cardiacDiagnosis.patientInfo.clinicalNotes")}
-                </label>
-                <textarea
-                  value={clinicalNotes}
-                  onChange={(e) => setClinicalNotes(e.target.value)}
-                  placeholder={t(
-                    "cardiacDiagnosis.patientInfo.clinicalNotesPlaceholder"
-                  )}
-                  rows="4"
-                  className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors resize-none"
-                  style={{
-                    background:
-                      theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
-                    borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                    color: theme === "dark" ? "#fff" : "#0f172a",
-                  }}
-                />
-                <p
-                  className="text-xs mt-2"
-                  style={{ color: theme === "dark" ? "#64748b" : "#94a3b8" }}
-                >
-                  Include symptoms, history, or other relevant information
-                </p>
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-4 rounded-lg text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2"
-                style={{
-                  background: loading
-                    ? "#64748b"
-                    : "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-                  opacity: loading ? 0.7 : 1,
-                }}
-              >
-                {loading ? (
-                  <>
-                    <i className="fas fa-spinner fa-spin"></i>
-                    {t("cardiacDiagnosis.uploadSection.analyzing")}
-                  </>
-                ) : (
-                  <>
-                    <i className="fas fa-brain"></i>
-                    {t("cardiacDiagnosis.patientInfo.analyzeButton")}
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-
-          {/* Diagnosis Results */}
-          {diagnosisResult && (
+          {/* Patient Information and Previous Scans Side by Side */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Patient Information */}
             <div
               className="rounded-2xl p-6 border"
               style={{
@@ -515,179 +386,493 @@ const CardiacDiagnosis = () => {
                 borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
               }}
             >
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-10 h-10 rounded-lg flex items-center justify-center"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-                    }}
-                  >
-                    <i className="fas fa-file-medical-alt text-white"></i>
-                  </div>
-                  <h2
-                    className="text-xl font-bold"
-                    style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
-                  >
-                    {t("cardiacDiagnosis.results.title")}
-                  </h2>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    className="px-4 py-2 rounded-lg border transition-colors flex items-center gap-2"
-                    style={{
-                      borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                      color: theme === "dark" ? "#fff" : "#1e293b",
-                    }}
-                  >
-                    <i className="fas fa-download"></i>
-                    Export
-                  </button>
-                  <button
-                    className="px-4 py-2 rounded-lg border transition-colors flex items-center gap-2"
-                    style={{
-                      borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                      color: theme === "dark" ? "#fff" : "#1e293b",
-                    }}
-                  >
-                    <i className="fas fa-share"></i>
-                    Share
-                  </button>
-                </div>
-              </div>
-
-              <div
-                className="p-6 rounded-xl mb-6"
-                style={{
-                  background:
-                    theme === "dark"
-                      ? "rgba(16, 185, 129, 0.1)"
-                      : "rgba(16, 185, 129, 0.05)",
-                  border: `1px solid ${
-                    theme === "dark"
-                      ? "rgba(16, 185, 129, 0.3)"
-                      : "rgba(16, 185, 129, 0.2)"
-                  }`,
-                }}
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <h3
-                    className="text-lg font-bold"
-                    style={{ color: theme === "dark" ? "#10b981" : "#059669" }}
-                  >
-                    {diagnosisResult.diagnosis}
-                  </h3>
-                  <span
-                    className="px-4 py-1 rounded-full text-sm font-semibold"
-                    style={{
-                      background:
-                        theme === "dark"
-                          ? "rgba(16, 185, 129, 0.2)"
-                          : "rgba(16, 185, 129, 0.1)",
-                      color: theme === "dark" ? "#10b981" : "#059669",
-                    }}
-                  >
-                    {diagnosisResult.confidence}%{" "}
-                    {t("cardiacDiagnosis.results.confidence")}
-                  </span>
-                </div>
-                <p style={{ color: theme === "dark" ? "#94a3b8" : "#64748b" }}>
-                  {diagnosisResult.details}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Previous Patient Scans */}
-          <div
-            className="rounded-2xl p-6 border"
-            style={{
-              background: theme === "dark" ? "rgba(30, 41, 59, 0.5)" : "#fff",
-              borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
-            }}
-          >
-            <div className="flex items-center justify-between mb-6">
-              <h2
-                className="text-xl font-bold"
-                style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
-              >
-                {t("cardiacDiagnosis.previousScans.title")}
-              </h2>
-              <button
-                className="px-4 py-2 rounded-lg border transition-colors flex items-center gap-2 text-sm"
-                style={{
-                  borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
-                  color: theme === "dark" ? "#fff" : "#1e293b",
-                }}
-              >
-                <i className="fas fa-history"></i>
-                View All
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {previousScans.map((scan, index) => (
+              <div className="flex items-center gap-3 mb-6">
                 <div
-                  key={index}
-                  className="rounded-xl p-5 border transition-all hover:shadow-lg cursor-pointer"
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
                   style={{
                     background:
-                      theme === "dark" ? "rgba(15, 23, 42, 0.5)" : "#f8fafc",
-                    borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
+                      "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
                   }}
                 >
-                  <p
-                    className="text-sm mb-3"
-                    style={{ color: theme === "dark" ? "#94a3b8" : "#64748b" }}
+                  <i className="fas fa-user-injured text-white"></i>
+                </div>
+                <h2
+                  className="text-xl font-bold"
+                  style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
+                >
+                  {t("cardiacDiagnosis.patientInfo.title")}
+                </h2>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {/* Patient Name */}
+                <div>
+                  <label
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
                   >
-                    {scan.date}
-                  </p>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3
-                      className="font-bold"
-                      style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
-                    >
-                      {scan.diagnosis}
-                    </h3>
-                    <span
-                      className="px-3 py-1 rounded-full text-xs font-semibold"
-                      style={{
-                        background: "rgba(59, 130, 246, 0.1)",
-                        color: "#3b82f6",
-                      }}
-                    >
-                      {scan.confidence}
-                    </span>
-                  </div>
-                  <div
-                    className="rounded-lg p-12 flex items-center justify-center"
+                    Patient Name
+                  </label>
+                  <input
+                    type="text"
+                    value={patientName}
+                    onChange={(e) => setPatientName(e.target.value)}
+                    placeholder="Enter patient full name"
+                    className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
                     style={{
                       background:
-                        theme === "dark" ? "rgba(30, 41, 59, 0.5)" : "#e2e8f0",
+                        theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
+                      borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
+                      color: theme === "dark" ? "#fff" : "#0f172a",
+                    }}
+                  />
+                </div>
+
+                {/* Age */}
+                <div>
+                  <label
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
+                  >
+                    {t("cardiacDiagnosis.patientInfo.age")}
+                  </label>
+                  <input
+                    type="number"
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                    placeholder={t(
+                      "cardiacDiagnosis.patientInfo.agePlaceholder"
+                    )}
+                    className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                    style={{
+                      background:
+                        theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
+                      borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
+                      color: theme === "dark" ? "#fff" : "#0f172a",
+                    }}
+                  />
+                </div>
+
+                {/* Gender */}
+                <div>
+                  <label
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
+                  >
+                    {t("cardiacDiagnosis.patientInfo.gender")}
+                  </label>
+                  <select
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                    className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                    style={{
+                      background:
+                        theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
+                      borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
+                      color: theme === "dark" ? "#fff" : "#0f172a",
+                      paddingRight: "2.5rem",
                     }}
                   >
-                    <div className="text-center">
-                      <i
-                        className="fas fa-heartbeat text-3xl mb-2"
-                        style={{
-                          color: theme === "dark" ? "#64748b" : "#94a3b8",
-                        }}
-                      ></i>
+                    <option value="">
+                      {t("cardiacDiagnosis.patientInfo.selectGender")}
+                    </option>
+                    <option value="male">
+                      {t("cardiacDiagnosis.patientInfo.male")}
+                    </option>
+                    <option value="female">
+                      {t("cardiacDiagnosis.patientInfo.female")}
+                    </option>
+                  </select>
+                </div>
+
+                {/* Scan Type */}
+                <div>
+                  <label
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
+                  >
+                    {t("cardiacDiagnosis.patientInfo.scanType")}
+                  </label>
+                  <select
+                    value={scanType}
+                    onChange={(e) => setScanType(e.target.value)}
+                    className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                    style={{
+                      background:
+                        theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
+                      borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
+                      color: theme === "dark" ? "#fff" : "#0f172a",
+                      paddingRight: "2.5rem",
+                    }}
+                  >
+                    <option value="">
+                      {t("cardiacDiagnosis.patientInfo.selectScanType")}
+                    </option>
+                    <option value="xray">
+                      {t("cardiacDiagnosis.patientInfo.xRay")}
+                    </option>
+                    <option value="ct">
+                      {t("cardiacDiagnosis.patientInfo.ctScan")}
+                    </option>
+                    <option value="mri">
+                      {t("cardiacDiagnosis.patientInfo.mri")}
+                    </option>
+                    <option value="ecg">
+                      {t("cardiacDiagnosis.patientInfo.ecg")}
+                    </option>
+                  </select>
+                </div>
+
+                {/* Clinical Notes */}
+                <div>
+                  <label
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: theme === "dark" ? "#d1d5db" : "#374151" }}
+                  >
+                    {t("cardiacDiagnosis.patientInfo.clinicalNotes")}
+                  </label>
+                  <textarea
+                    value={clinicalNotes}
+                    onChange={(e) => setClinicalNotes(e.target.value)}
+                    placeholder={t(
+                      "cardiacDiagnosis.patientInfo.clinicalNotesPlaceholder"
+                    )}
+                    rows="4"
+                    className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors resize-none"
+                    style={{
+                      background:
+                        theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#fff",
+                      borderColor: theme === "dark" ? "#4b5563" : "#d1d5db",
+                      color: theme === "dark" ? "#fff" : "#0f172a",
+                    }}
+                  />
+                  <p
+                    className="text-xs mt-2"
+                    style={{ color: theme === "dark" ? "#64748b" : "#94a3b8" }}
+                  >
+                    Include symptoms, history, or other relevant information
+                  </p>
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-4 rounded-lg text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2"
+                  style={{
+                    background: loading
+                      ? "#64748b"
+                      : "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
+                    opacity: loading ? 0.7 : 1,
+                  }}
+                >
+                  {loading ? (
+                    <>
+                      <i className="fas fa-spinner fa-spin"></i>
+                      {t("cardiacDiagnosis.uploadSection.analyzing")}
+                    </>
+                  ) : (
+                    <>
+                      <i className="fas fa-brain"></i>
+                      {t("cardiacDiagnosis.patientInfo.analyzeButton")}
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            {/* Previous Patient Scans */}
+            <div
+              className="rounded-2xl p-6 border"
+              style={{
+                background: theme === "dark" ? "rgba(30, 41, 59, 0.5)" : "#fff",
+                borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
+              }}
+            >
+              <div className="mb-6">
+                <h2
+                  className="text-xl font-bold"
+                  style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
+                >
+                  {t("cardiacDiagnosis.previousScans.title")}
+                </h2>
+              </div>
+
+              <div className="space-y-4">
+                {loadingScans ? (
+                  <div className="text-center py-8">
+                    <i
+                      className="fas fa-spinner fa-spin text-3xl"
+                      style={{ color: "#3b82f6" }}
+                    ></i>
+                    <p
+                      className="mt-2"
+                      style={{
+                        color: theme === "dark" ? "#94a3b8" : "#64748b",
+                      }}
+                    >
+                      Loading previous scans...
+                    </p>
+                  </div>
+                ) : previousScans.length === 0 ? (
+                  <div className="text-center py-8">
+                    <i
+                      className="fas fa-inbox text-4xl mb-3"
+                      style={{
+                        color: theme === "dark" ? "#475569" : "#cbd5e1",
+                      }}
+                    ></i>
+                    <p
+                      style={{
+                        color: theme === "dark" ? "#94a3b8" : "#64748b",
+                      }}
+                    >
+                      No previous scans found
+                    </p>
+                  </div>
+                ) : (
+                  previousScans.map((scan, index) => (
+                    <div
+                      key={index}
+                      className="rounded-xl p-4 border transition-all hover:shadow-lg cursor-pointer"
+                      style={{
+                        background:
+                          theme === "dark"
+                            ? "rgba(15, 23, 42, 0.5)"
+                            : "#f8fafc",
+                        borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <p
+                          className="text-sm font-medium"
+                          style={{
+                            color: theme === "dark" ? "#94a3b8" : "#64748b",
+                          }}
+                        >
+                          {scan.date}
+                        </p>
+                        <span
+                          className="px-2 py-1 rounded-full text-xs font-semibold"
+                          style={{
+                            background: "rgba(59, 130, 246, 0.1)",
+                            color: "#3b82f6",
+                          }}
+                        >
+                          {scan.confidence}
+                        </span>
+                      </div>
+                      <h3
+                        className="font-bold mb-1"
+                        style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
+                      >
+                        {scan.diagnosis}
+                      </h3>
                       <p
                         className="text-sm"
                         style={{
                           color: theme === "dark" ? "#64748b" : "#94a3b8",
                         }}
                       >
-                        {scan.scanType}
+                        {scan.scanType} • {scan.patientName}
                       </p>
                     </div>
-                  </div>
-                </div>
-              ))}
+                  ))
+                )}
+              </div>
             </div>
           </div>
+
+          {/* Diagnosis Results Modal */}
+          {showResultModal && diagnosisResult && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+              style={{
+                background: "rgba(0, 0, 0, 0.7)",
+                animation: "fadeIn 0.3s ease-in-out",
+              }}
+              onClick={() => setShowResultModal(false)}
+            >
+              <div
+                className="rounded-2xl p-6 border max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+                style={{
+                  background: theme === "dark" ? "#1e293b" : "#fff",
+                  borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
+                  animation: "scaleIn 0.3s ease-in-out",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 rounded-lg flex items-center justify-center"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
+                      }}
+                    >
+                      <i className="fas fa-file-medical-alt text-white"></i>
+                    </div>
+                    <h2
+                      className="text-xl font-bold"
+                      style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
+                    >
+                      {t("cardiacDiagnosis.results.title")}
+                    </h2>
+                  </div>
+                  <button
+                    onClick={() => setShowResultModal(false)}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+                    style={{
+                      background:
+                        theme === "dark" ? "rgba(51, 65, 85, 0.5)" : "#f1f5f9",
+                      color: theme === "dark" ? "#fff" : "#1e293b",
+                    }}
+                  >
+                    <i className="fas fa-times"></i>
+                  </button>
+                </div>
+
+                <div
+                  className="rounded-xl p-6 mb-6"
+                  style={{
+                    background:
+                      theme === "dark" ? "rgba(15, 23, 42, 0.5)" : "#f8fafc",
+                  }}
+                >
+                  <h3
+                    className="text-2xl font-bold mb-2"
+                    style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
+                  >
+                    {diagnosisResult.diagnosis}
+                  </h3>
+                  <div className="flex items-center gap-4 mb-4">
+                    <span
+                      className="px-4 py-2 rounded-full text-sm font-semibold"
+                      style={{
+                        background:
+                          diagnosisResult.riskLevel === "low"
+                            ? "rgba(16, 185, 129, 0.1)"
+                            : diagnosisResult.riskLevel === "moderate"
+                            ? "rgba(245, 158, 11, 0.1)"
+                            : "rgba(239, 68, 68, 0.1)",
+                        color:
+                          diagnosisResult.riskLevel === "low"
+                            ? "#10b981"
+                            : diagnosisResult.riskLevel === "moderate"
+                            ? "#f59e0b"
+                            : "#ef4444",
+                      }}
+                    >
+                      {diagnosisResult.riskLevel.toUpperCase()} RISK
+                    </span>
+                    <span
+                      className="px-4 py-2 rounded-full text-sm font-semibold"
+                      style={{
+                        background: "rgba(59, 130, 246, 0.1)",
+                        color: "#3b82f6",
+                      }}
+                    >
+                      {diagnosisResult.confidence}%{" "}
+                      {t("cardiacDiagnosis.results.confidence")}
+                    </span>
+                  </div>
+                  <p
+                    style={{ color: theme === "dark" ? "#94a3b8" : "#64748b" }}
+                  >
+                    {diagnosisResult.details}
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-xl p-6"
+                  style={{
+                    background:
+                      theme === "dark" ? "rgba(15, 23, 42, 0.5)" : "#f8fafc",
+                  }}
+                >
+                  <h4
+                    className="text-lg font-bold mb-4"
+                    style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
+                  >
+                    {t("cardiacDiagnosis.results.recommendations")}
+                  </h4>
+                  <ul className="space-y-3">
+                    {diagnosisResult.recommendations?.map((rec, index) => (
+                      <li
+                        key={index}
+                        className="flex items-start gap-3"
+                        style={{
+                          color: theme === "dark" ? "#94a3b8" : "#64748b",
+                        }}
+                      >
+                        <i className="fas fa-check-circle text-green-500 mt-1"></i>
+                        <span>{rec}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Error Modal */}
+          {showErrorModal && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn"
+              style={{
+                background: "rgba(0, 0, 0, 0.7)",
+                animation: "fadeIn 0.3s ease-in-out",
+              }}
+              onClick={() => setShowErrorModal(false)}
+            >
+              <div
+                className="rounded-2xl p-6 border max-w-md w-full animate-scaleIn"
+                style={{
+                  background: theme === "dark" ? "#1e293b" : "#fff",
+                  borderColor: theme === "dark" ? "#374151" : "#e5e7eb",
+                  animation: "scaleIn 0.3s ease-in-out",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div
+                    className="w-12 h-12 rounded-full flex items-center justify-center"
+                    style={{
+                      background: "rgba(239, 68, 68, 0.1)",
+                    }}
+                  >
+                    <i
+                      className="fas fa-exclamation-triangle text-2xl"
+                      style={{ color: "#ef4444" }}
+                    ></i>
+                  </div>
+                  <h3
+                    className="text-xl font-bold"
+                    style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
+                  >
+                    Missing Information
+                  </h3>
+                </div>
+                <p
+                  className="mb-6"
+                  style={{ color: theme === "dark" ? "#94a3b8" : "#64748b" }}
+                >
+                  {errorMessage}
+                </p>
+                <button
+                  onClick={() => setShowErrorModal(false)}
+                  className="w-full py-3 rounded-lg text-white font-semibold transition-all"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
+                  }}
+                >
+                  Got it
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

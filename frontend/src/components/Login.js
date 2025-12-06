@@ -200,7 +200,7 @@ const Login = () => {
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <i
-                      className="fas fa-envelope"
+                      className="fas fa-user"
                       style={{
                         color: theme === "dark" ? "#6b7280" : "#9ca3af",
                       }}

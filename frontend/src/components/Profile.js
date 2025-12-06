@@ -12,15 +12,36 @@ const Profile = () => {
   const { theme } = useTheme();
   const [userProfile, setUserProfile] = useState({
     name: "",
+    firstName: "",
+    lastName: "",
+    email: "",
     location: "",
     memberSince: "",
     city: "",
     country: "",
     phonenumber: "",
+    bio: "",
+  });
+
+  const [stats, setStats] = useState({
+    totalReports: 0,
+    averageAccuracy: 0,
+    uniquePatients: 0,
+    platformUsage: 0,
   });
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phonenumber: "",
+    country: "",
+    city: "",
+    bio: "",
+  });
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -28,22 +49,29 @@ const Profile = () => {
   const logout = useLogout();
   const axiosPrivate = useAxiosPrivate();
 
-  // Fetch user profile data
+  // Fetch user profile data and stats
   useEffect(() => {
     let isMounted = true;
     const controller = new AbortController();
 
-    const fetchUserProfile = async () => {
+    const fetchUserData = async () => {
       try {
-        const response = await axiosPrivate.get("/users/profile", {
+        // Fetch profile
+        const profileResponse = await axiosPrivate.get("/users/profile", {
           signal: controller.signal,
         });
 
-        if (isMounted && response?.data) {
-          const { profile } = response.data;
+        if (isMounted && profileResponse?.data) {
+          const { profile } = profileResponse.data;
+          const nameParts = (profile.name || "").split(" ");
+          const firstName = nameParts[0] || "";
+          const lastName = nameParts.slice(1).join(" ") || "";
 
           setUserProfile({
             name: profile.name || "",
+            firstName,
+            lastName,
+            email: profile.email || "",
             location:
               profile.location ||
               `${profile.city || ""}, ${profile.country || ""}`,
@@ -51,11 +79,35 @@ const Profile = () => {
             city: profile.city || "",
             country: profile.country || "",
             phonenumber: profile.phonenumber || "",
+            bio: profile.bio || "",
+          });
+
+          setEditForm({
+            firstName,
+            lastName,
+            email: profile.email || "",
+            phonenumber: profile.phonenumber || "",
+            country: profile.country || "",
+            city: profile.city || "",
+            bio: profile.bio || "",
+          });
+        }
+
+        // Fetch stats
+        const statsResponse = await axiosPrivate.get("/reports/stats", {
+          signal: controller.signal,
+        });
+
+        if (isMounted && statsResponse?.data?.stats) {
+          setStats({
+            totalReports: statsResponse.data.stats.totalReports,
+            averageAccuracy: statsResponse.data.stats.averageAccuracy,
+            uniquePatients: statsResponse.data.stats.uniquePatients,
+            platformUsage: statsResponse.data.stats.platformUsage,
           });
         }
       } catch (err) {
         console.error("Error fetching profile:", err);
-        // Keep empty values on error
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -63,13 +115,77 @@ const Profile = () => {
       }
     };
 
-    fetchUserProfile();
+    fetchUserData();
 
     return () => {
       isMounted = false;
       controller.abort();
     };
-  }, [axiosPrivate]);
+  }, [axiosPrivate, auth]);
+
+  const handleEditToggle = () => {
+    if (!isEditing) {
+      // Starting edit - load current values into form
+      setEditForm({
+        firstName: userProfile.firstName,
+        lastName: userProfile.lastName,
+        email: userProfile.email,
+        phonenumber: userProfile.phonenumber,
+        country: userProfile.country,
+        city: userProfile.city,
+        bio: userProfile.bio,
+      });
+    }
+    setIsEditing(!isEditing);
+  };
+
+  const handleEditChange = (e) => {
+    setEditForm({
+      ...editForm,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const updateData = {
+        firstName: editForm.firstName,
+        lastName: editForm.lastName || "",
+        email: editForm.email || "",
+        phonenumber: editForm.phonenumber,
+        country: editForm.country,
+        city: editForm.city,
+        bio: editForm.bio,
+      };
+
+      const response = await axiosPrivate.patch("/users/profile", updateData);
+
+      if (response?.data?.profile) {
+        const { profile } = response.data;
+        const nameParts = (profile.name || "").split(" ");
+        const firstName = nameParts[0] || "";
+        const lastName = nameParts.slice(1).join(" ") || "";
+
+        setUserProfile({
+          name: profile.name,
+          firstName,
+          lastName,
+          email: profile.email || editForm.email,
+          location: profile.location || `${profile.city}, ${profile.country}`,
+          memberSince: profile.memberSince,
+          city: profile.city,
+          country: profile.country,
+          phonenumber: profile.phonenumber,
+          bio: profile.bio || editForm.bio,
+        });
+        setIsEditing(false);
+      }
+    } catch (error) {
+      console.error("Error updating profile:", error);
+    }
+  };
 
   const signOut = async () => {
     await logout();
@@ -159,14 +275,6 @@ const Profile = () => {
                     Board Certified Cardiologist
                   </p>
 
-                  {/* Institution */}
-                  <p
-                    className="mb-4"
-                    style={{ color: theme === "dark" ? "#94a3b8" : "#64748b" }}
-                  >
-                    St. Mary's Medical Center
-                  </p>
-
                   {/* Verified Badge */}
                   <div
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6"
@@ -210,7 +318,7 @@ const Profile = () => {
                           className="text-3xl font-bold mb-1"
                           style={{ color: "#3b82f6" }}
                         >
-                          142
+                          {stats.totalReports}
                         </div>
                         <div
                           className="text-sm"
@@ -218,7 +326,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#94a3b8" : "#64748b",
                           }}
                         >
-                          Total Reports
+                          {t("profile.stats.totalReports")}
                         </div>
                       </div>
                       <div
@@ -234,7 +342,7 @@ const Profile = () => {
                           className="text-3xl font-bold mb-1"
                           style={{ color: "#3b82f6" }}
                         >
-                          98.7%
+                          {stats.averageAccuracy}%
                         </div>
                         <div
                           className="text-sm"
@@ -242,7 +350,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#94a3b8" : "#64748b",
                           }}
                         >
-                          Avg. Accuracy
+                          {t("profile.stats.avgAccuracy")}
                         </div>
                       </div>
                       <div
@@ -258,7 +366,7 @@ const Profile = () => {
                           className="text-3xl font-bold mb-1"
                           style={{ color: "#3b82f6" }}
                         >
-                          89
+                          {stats.uniquePatients}
                         </div>
                         <div
                           className="text-sm"
@@ -266,7 +374,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#94a3b8" : "#64748b",
                           }}
                         >
-                          Patients
+                          {t("profile.stats.patients")}
                         </div>
                       </div>
                       <div
@@ -282,7 +390,7 @@ const Profile = () => {
                           className="text-3xl font-bold mb-1"
                           style={{ color: "#3b82f6" }}
                         >
-                          2.3y
+                          {stats.platformUsage}
                         </div>
                         <div
                           className="text-sm"
@@ -290,7 +398,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#94a3b8" : "#64748b",
                           }}
                         >
-                          Platform Usage
+                          {t("profile.stats.platformUsage")}
                         </div>
                       </div>
                     </div>
@@ -327,11 +435,12 @@ const Profile = () => {
                         className="text-2xl font-bold"
                         style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
                       >
-                        Personal Information
+                        {t("profile.title")}
                       </h3>
                     </div>
                     <button
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg transition-all"
+                      onClick={handleEditToggle}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg transition-all cursor-pointer"
                       style={{
                         color: "#3b82f6",
                         background: "transparent",
@@ -348,15 +457,21 @@ const Profile = () => {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth={2}
-                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          d={
+                            isEditing
+                              ? "M6 18L18 6M6 6l12 12"
+                              : "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          }
                         />
                       </svg>
-                      <span className="font-semibold">Edit</span>
+                      <span className="font-semibold">
+                        {isEditing ? t("common.cancel") : t("common.edit")}
+                      </span>
                     </button>
                   </div>
 
                   {/* Form Fields */}
-                  <div className="space-y-6">
+                  <form onSubmit={handleEditSubmit} className="space-y-6">
                     {/* Name Row */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
@@ -366,16 +481,18 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          First Name
+                          {t("profile.firstName")}
                         </label>
                         <input
                           type="text"
+                          name="firstName"
                           value={
-                            userProfile.name
-                              ? userProfile.name.split(" ")[0]
-                              : "John"
+                            isEditing
+                              ? editForm.firstName
+                              : userProfile.firstName || "John"
                           }
-                          readOnly
+                          onChange={handleEditChange}
+                          readOnly={!isEditing}
                           className="w-full px-4 py-3 rounded-lg border"
                           style={{
                             background:
@@ -384,7 +501,14 @@ const Profile = () => {
                                 : "#f8fafc",
                             borderColor:
                               theme === "dark" ? "#4b5563" : "#e5e7eb",
-                            color: theme === "dark" ? "#94a3b8" : "#64748b",
+                            color:
+                              theme === "dark"
+                                ? isEditing
+                                  ? "#fff"
+                                  : "#94a3b8"
+                                : isEditing
+                                ? "#1e293b"
+                                : "#64748b",
                           }}
                         />
                       </div>
@@ -395,16 +519,23 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          Last Name
+                          {t("profile.lastName")}
                         </label>
                         <input
                           type="text"
+                          name="lastName"
                           value={
-                            userProfile.name
-                              ? userProfile.name.split(" ").slice(1).join(" ")
-                              : "Dawson"
+                            isEditing
+                              ? editForm.lastName
+                              : userProfile.lastName || ""
                           }
-                          readOnly
+                          onChange={handleEditChange}
+                          readOnly={!isEditing}
+                          placeholder={
+                            isEditing
+                              ? t("profile.placeholders.lastNameOptional")
+                              : ""
+                          }
                           className="w-full px-4 py-3 rounded-lg border"
                           style={{
                             background:
@@ -413,7 +544,14 @@ const Profile = () => {
                                 : "#f8fafc",
                             borderColor:
                               theme === "dark" ? "#4b5563" : "#e5e7eb",
-                            color: theme === "dark" ? "#94a3b8" : "#64748b",
+                            color:
+                              theme === "dark"
+                                ? isEditing
+                                  ? "#fff"
+                                  : "#94a3b8"
+                                : isEditing
+                                ? "#1e293b"
+                                : "#64748b",
                           }}
                         />
                       </div>
@@ -428,12 +566,19 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          Email Address
+                          {t("profile.email")}
                         </label>
                         <input
                           type="email"
-                          value="john.dawson@cardiology.com"
-                          readOnly
+                          name="email"
+                          value={
+                            isEditing ? editForm.email : userProfile.email || ""
+                          }
+                          onChange={handleEditChange}
+                          readOnly={!isEditing}
+                          placeholder={
+                            isEditing ? t("profile.placeholders.email") : ""
+                          }
                           className="w-full px-4 py-3 rounded-lg border"
                           style={{
                             background:
@@ -442,7 +587,14 @@ const Profile = () => {
                                 : "#f8fafc",
                             borderColor:
                               theme === "dark" ? "#4b5563" : "#e5e7eb",
-                            color: theme === "dark" ? "#94a3b8" : "#64748b",
+                            color:
+                              theme === "dark"
+                                ? isEditing
+                                  ? "#fff"
+                                  : "#94a3b8"
+                                : isEditing
+                                ? "#1e293b"
+                                : "#64748b",
                           }}
                         />
                         <p
@@ -451,7 +603,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#64748b" : "#94a3b8",
                           }}
                         >
-                          This is your primary login email
+                          {t("profile.emailHelper")}
                         </p>
                       </div>
                       <div>
@@ -461,12 +613,18 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          Phone Number
+                          {t("profile.phone")}
                         </label>
                         <input
                           type="tel"
-                          value={userProfile.phonenumber || "+1 (555) 123-4567"}
-                          readOnly
+                          name="phonenumber"
+                          value={
+                            isEditing
+                              ? editForm.phonenumber
+                              : userProfile.phonenumber || "+1 (555) 123-4567"
+                          }
+                          onChange={handleEditChange}
+                          readOnly={!isEditing}
                           className="w-full px-4 py-3 rounded-lg border"
                           style={{
                             background:
@@ -475,7 +633,14 @@ const Profile = () => {
                                 : "#f8fafc",
                             borderColor:
                               theme === "dark" ? "#4b5563" : "#e5e7eb",
-                            color: theme === "dark" ? "#94a3b8" : "#64748b",
+                            color:
+                              theme === "dark"
+                                ? isEditing
+                                  ? "#fff"
+                                  : "#94a3b8"
+                                : isEditing
+                                ? "#1e293b"
+                                : "#64748b",
                           }}
                         />
                       </div>
@@ -490,43 +655,36 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          Country
+                          {t("profile.country")}
                         </label>
-                        <div className="relative">
-                          <select
-                            disabled
-                            className="w-full py-3 pl-4 pr-10 rounded-lg border appearance-none"
-                            style={{
-                              background:
-                                theme === "dark"
-                                  ? "rgba(51, 65, 85, 0.3)"
-                                  : "#f8fafc",
-                              borderColor:
-                                theme === "dark" ? "#4b5563" : "#e5e7eb",
-                              color: theme === "dark" ? "#94a3b8" : "#64748b",
-                            }}
-                          >
-                            <option>
-                              {userProfile.country || "United States"}
-                            </option>
-                          </select>
-                          <svg
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
-                            style={{
-                              color: theme === "dark" ? "#64748b" : "#94a3b8",
-                            }}
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 9l-7 7-7-7"
-                            />
-                          </svg>
-                        </div>
+                        <input
+                          type="text"
+                          name="country"
+                          value={
+                            isEditing
+                              ? editForm.country
+                              : userProfile.country || "United States"
+                          }
+                          onChange={handleEditChange}
+                          readOnly={!isEditing}
+                          className="w-full py-3 px-4 rounded-lg border"
+                          style={{
+                            background:
+                              theme === "dark"
+                                ? "rgba(51, 65, 85, 0.3)"
+                                : "#f8fafc",
+                            borderColor:
+                              theme === "dark" ? "#4b5563" : "#e5e7eb",
+                            color:
+                              theme === "dark"
+                                ? isEditing
+                                  ? "#fff"
+                                  : "#94a3b8"
+                                : isEditing
+                                ? "#1e293b"
+                                : "#64748b",
+                          }}
+                        />
                       </div>
                       <div>
                         <label
@@ -535,41 +693,37 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          Timezone
+                          {t("profile.city")}
                         </label>
-                        <div className="relative">
-                          <select
-                            disabled
-                            className="w-full py-3 pl-4 pr-10 rounded-lg border appearance-none"
-                            style={{
-                              background:
-                                theme === "dark"
-                                  ? "rgba(51, 65, 85, 0.3)"
-                                  : "#f8fafc",
-                              borderColor:
-                                theme === "dark" ? "#4b5563" : "#e5e7eb",
-                              color: theme === "dark" ? "#94a3b8" : "#64748b",
-                            }}
-                          >
-                            <option>Eastern Time (ET)</option>
-                          </select>
-                          <svg
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
-                            style={{
-                              color: theme === "dark" ? "#64748b" : "#94a3b8",
-                            }}
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 9l-7 7-7-7"
-                            />
-                          </svg>
-                        </div>
+                        <input
+                          type="text"
+                          name="city"
+                          value={
+                            isEditing
+                              ? editForm.city
+                              : userProfile.city || "New York"
+                          }
+                          onChange={handleEditChange}
+                          readOnly={!isEditing}
+                          placeholder={t("profile.city")}
+                          className="w-full py-3 px-4 rounded-lg border"
+                          style={{
+                            background:
+                              theme === "dark"
+                                ? "rgba(51, 65, 85, 0.3)"
+                                : "#f8fafc",
+                            borderColor:
+                              theme === "dark" ? "#4b5563" : "#e5e7eb",
+                            color:
+                              theme === "dark"
+                                ? isEditing
+                                  ? "#fff"
+                                  : "#94a3b8"
+                                : isEditing
+                                ? "#1e293b"
+                                : "#64748b",
+                          }}
+                        />
                       </div>
                     </div>
 
@@ -579,12 +733,17 @@ const Profile = () => {
                         className="block text-sm font-semibold mb-2"
                         style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
                       >
-                        Professional Bio
+                        {t("profile.bio")}
                       </label>
                       <textarea
-                        readOnly
+                        name="bio"
+                        value={isEditing ? editForm.bio : userProfile.bio || ""}
+                        onChange={handleEditChange}
+                        readOnly={!isEditing}
+                        placeholder={
+                          isEditing ? t("profile.placeholders.bio") : ""
+                        }
                         rows={4}
-                        value="Board-certified cardiologist with 15+ years of experience in interventional cardiology. Specializing in advanced cardiac imaging and preventive cardiology. Currently practicing at St. Mary's Medical Center."
                         className="w-full px-4 py-3 rounded-lg border resize-none"
                         style={{
                           background:
@@ -592,11 +751,47 @@ const Profile = () => {
                               ? "rgba(51, 65, 85, 0.3)"
                               : "#f8fafc",
                           borderColor: theme === "dark" ? "#4b5563" : "#e5e7eb",
-                          color: theme === "dark" ? "#94a3b8" : "#64748b",
+                          color:
+                            theme === "dark"
+                              ? isEditing
+                                ? "#fff"
+                                : "#94a3b8"
+                              : isEditing
+                              ? "#1e293b"
+                              : "#64748b",
                         }}
                       />
                     </div>
-                  </div>
+
+                    {/* Save Button */}
+                    {isEditing && (
+                      <div className="flex gap-3">
+                        <button
+                          type="submit"
+                          className="flex-1 px-6 py-3 rounded-lg text-white font-semibold transition-all"
+                          style={{
+                            background:
+                              "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
+                          }}
+                        >
+                          {t("common.saveChanges")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleEditToggle}
+                          className="px-6 py-3 rounded-lg font-semibold transition-all border"
+                          style={{
+                            borderColor:
+                              theme === "dark" ? "#4b5563" : "#d1d5db",
+                            color: theme === "dark" ? "#fff" : "#1e293b",
+                            background: "transparent",
+                          }}
+                        >
+                          {t("common.cancel")}
+                        </button>
+                      </div>
+                    )}
+                  </form>
                 </div>
               </div>
             </div>

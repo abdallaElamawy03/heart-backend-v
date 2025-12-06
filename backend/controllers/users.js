@@ -172,11 +172,81 @@ const getUserProfile = asyncHandler(async (req, res) => {
   res.json({
     profile: {
       name: user.username,
+      firstName: user.firstName || "",
+      lastName: user.lastName || "",
+      email: user.email || "",
+      bio: user.bio || "",
       location: user.location || `${user.city}, ${user.country}`,
       memberSince: user.createdAt,
       city: user.city,
       country: user.country,
       phonenumber: user.phonenumber,
+      platformUsageCount: user.platformUsageCount || 0,
+    },
+  });
+});
+
+//@desc Update user profile
+//@route PATCH /users/profile
+//@access Private
+const updateUserProfile = asyncHandler(async (req, res) => {
+  const username = req.user;
+  const {
+    firstName,
+    lastName,
+    email,
+    bio,
+    phonenumber,
+    country,
+    city,
+    location,
+  } = req.body;
+
+  if (!username) {
+    return res.status(400).json({ message: "User not found in token" });
+  }
+
+  // Find the user
+  const user = await User.findOne({ username }).exec();
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  // Update fields
+  if (firstName !== undefined) user.firstName = firstName;
+  if (lastName !== undefined) user.lastName = lastName;
+  if (email !== undefined) user.email = email;
+  if (bio !== undefined) user.bio = bio;
+  if (phonenumber !== undefined) user.phonenumber = phonenumber;
+  if (country !== undefined) user.country = country;
+  if (city !== undefined) user.city = city;
+  if (location !== undefined) user.location = location;
+
+  // Update username based on firstName and lastName
+  if (firstName !== undefined) {
+    if (lastName && lastName.trim() !== "") {
+      user.username = `${firstName} ${lastName}`;
+    } else {
+      user.username = firstName;
+    }
+  }
+
+  await user.save();
+
+  res.json({
+    message: "Profile updated successfully",
+    profile: {
+      name: user.username,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      bio: user.bio,
+      location: user.location || `${user.city}, ${user.country}`,
+      memberSince: user.createdAt,
+      city: user.city,
+      country: user.country,
+      phonenumber: user.phonenumber,
+      platformUsageCount: user.platformUsageCount || 0,
     },
   });
 });
@@ -225,4 +295,5 @@ module.exports = {
   deleteUser,
   getUser,
   getUserProfile,
+  updateUserProfile,
 };

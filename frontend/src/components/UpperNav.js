@@ -142,16 +142,23 @@ const UpperNav = () => {
               to="/profile"
               className={({ isActive }) =>
                 `px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                  isActive
-                    ? theme === "dark"
-                      ? "text-white bg-white bg-opacity-5"
-                      : "text-gray-900 bg-black bg-opacity-4"
-                    : ""
+                  isActive ? "active" : ""
                 }`
               }
-              style={{
-                color: theme === "dark" ? "#cbd5e1" : "#64748b",
-              }}
+              style={({ isActive }) => ({
+                color: isActive
+                  ? theme === "dark"
+                    ? "#fff"
+                    : "#0f172a"
+                  : theme === "dark"
+                  ? "#cbd5e1"
+                  : "#64748b",
+                background: isActive
+                  ? theme === "dark"
+                    ? "rgba(255, 255, 255, 0.05)"
+                    : "rgba(0, 0, 0, 0.04)"
+                  : "transparent",
+              })}
               onMouseEnter={(e) => {
                 if (!e.currentTarget.classList.contains("active")) {
                   e.currentTarget.style.color =

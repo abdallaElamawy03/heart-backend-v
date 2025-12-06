@@ -38,147 +38,150 @@ const UpperNav = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105"
-              style={{
-                background: "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-              }}
-            >
-              <i className="fas fa-heartbeat text-white text-sm"></i>
+          {/* Logo and Navigation on Left */}
+          <div className="flex items-center gap-6">
+            <Link to="/" className="flex items-center gap-2 group">
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
+                }}
+              >
+                <i className="fas fa-heartbeat text-white text-sm"></i>
+              </div>
+              <span
+                className="text-base font-bold tracking-tight"
+                style={{ color: theme === "dark" ? "#fff" : "#0f172a" }}
+              >
+                {t("common.appName")}
+              </span>
+            </Link>
+
+            {/* Navigation Links */}
+            <div className="hidden md:flex items-center gap-1">
+              <NavLink
+                to="/cardiac-diagnosis"
+                style={({ isActive }) => ({
+                  color: isActive
+                    ? theme === "dark"
+                      ? "#fff"
+                      : "#0f172a"
+                    : theme === "dark"
+                    ? "#cbd5e1"
+                    : "#64748b",
+                  background: isActive
+                    ? theme === "dark"
+                      ? "rgba(255, 255, 255, 0.05)"
+                      : "rgba(0, 0, 0, 0.04)"
+                    : "transparent",
+                })}
+                className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
+                onMouseEnter={(e) => {
+                  const isActive = e.currentTarget.classList.contains("active");
+                  if (!isActive) {
+                    e.currentTarget.style.color =
+                      theme === "dark" ? "#fff" : "#0f172a";
+                    e.currentTarget.style.background =
+                      theme === "dark"
+                        ? "rgba(255, 255, 255, 0.05)"
+                        : "rgba(0, 0, 0, 0.04)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  const isActive = e.currentTarget.classList.contains("active");
+                  if (!isActive) {
+                    e.currentTarget.style.color =
+                      theme === "dark" ? "#cbd5e1" : "#64748b";
+                    e.currentTarget.style.background = "transparent";
+                  }
+                }}
+              >
+                {t("nav.cardiacDiagnosis")}
+              </NavLink>
+
+              <NavLink
+                to="/reports"
+                style={({ isActive }) => ({
+                  color: isActive
+                    ? theme === "dark"
+                      ? "#fff"
+                      : "#0f172a"
+                    : theme === "dark"
+                    ? "#cbd5e1"
+                    : "#64748b",
+                  background: isActive
+                    ? theme === "dark"
+                      ? "rgba(255, 255, 255, 0.05)"
+                      : "rgba(0, 0, 0, 0.04)"
+                    : "transparent",
+                })}
+                className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
+                onMouseEnter={(e) => {
+                  const isActive = e.currentTarget.classList.contains("active");
+                  if (!isActive) {
+                    e.currentTarget.style.color =
+                      theme === "dark" ? "#fff" : "#0f172a";
+                    e.currentTarget.style.background =
+                      theme === "dark"
+                        ? "rgba(255, 255, 255, 0.05)"
+                        : "rgba(0, 0, 0, 0.04)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  const isActive = e.currentTarget.classList.contains("active");
+                  if (!isActive) {
+                    e.currentTarget.style.color =
+                      theme === "dark" ? "#cbd5e1" : "#64748b";
+                    e.currentTarget.style.background = "transparent";
+                  }
+                }}
+              >
+                {t("nav.reports")}
+              </NavLink>
+
+              <NavLink
+                to="/profile"
+                className={({ isActive }) =>
+                  `px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    isActive ? "active" : ""
+                  }`
+                }
+                style={({ isActive }) => ({
+                  color: isActive
+                    ? theme === "dark"
+                      ? "#fff"
+                      : "#0f172a"
+                    : theme === "dark"
+                    ? "#cbd5e1"
+                    : "#64748b",
+                  background: isActive
+                    ? theme === "dark"
+                      ? "rgba(255, 255, 255, 0.05)"
+                      : "rgba(0, 0, 0, 0.04)"
+                    : "transparent",
+                })}
+                onMouseEnter={(e) => {
+                  if (!e.currentTarget.classList.contains("active")) {
+                    e.currentTarget.style.color =
+                      theme === "dark" ? "#fff" : "#0f172a";
+                    e.currentTarget.style.background =
+                      theme === "dark"
+                        ? "rgba(255, 255, 255, 0.05)"
+                        : "rgba(0, 0, 0, 0.04)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!e.currentTarget.classList.contains("active")) {
+                    e.currentTarget.style.color =
+                      theme === "dark" ? "#cbd5e1" : "#64748b";
+                    e.currentTarget.style.background = "transparent";
+                  }
+                }}
+              >
+                {t("nav.profile")}
+              </NavLink>
             </div>
-            <span
-              className="text-base font-bold tracking-tight"
-              style={{ color: theme === "dark" ? "#fff" : "#0f172a" }}
-            >
-              {t("common.appName")}
-            </span>
-          </Link>
-
-          {/* Center Navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            <NavLink
-              to="/cardiac-diagnosis"
-              style={({ isActive }) => ({
-                color: isActive
-                  ? theme === "dark"
-                    ? "#fff"
-                    : "#0f172a"
-                  : theme === "dark"
-                  ? "#cbd5e1"
-                  : "#64748b",
-                background: isActive
-                  ? theme === "dark"
-                    ? "rgba(255, 255, 255, 0.05)"
-                    : "rgba(0, 0, 0, 0.04)"
-                  : "transparent",
-              })}
-              className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
-              onMouseEnter={(e) => {
-                const isActive = e.currentTarget.classList.contains("active");
-                if (!isActive) {
-                  e.currentTarget.style.color =
-                    theme === "dark" ? "#fff" : "#0f172a";
-                  e.currentTarget.style.background =
-                    theme === "dark"
-                      ? "rgba(255, 255, 255, 0.05)"
-                      : "rgba(0, 0, 0, 0.04)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                const isActive = e.currentTarget.classList.contains("active");
-                if (!isActive) {
-                  e.currentTarget.style.color =
-                    theme === "dark" ? "#cbd5e1" : "#64748b";
-                  e.currentTarget.style.background = "transparent";
-                }
-              }}
-            >
-              {t("nav.cardiacDiagnosis")}
-            </NavLink>
-
-            <NavLink
-              to="/reports"
-              style={({ isActive }) => ({
-                color: isActive
-                  ? theme === "dark"
-                    ? "#fff"
-                    : "#0f172a"
-                  : theme === "dark"
-                  ? "#cbd5e1"
-                  : "#64748b",
-                background: isActive
-                  ? theme === "dark"
-                    ? "rgba(255, 255, 255, 0.05)"
-                    : "rgba(0, 0, 0, 0.04)"
-                  : "transparent",
-              })}
-              className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
-              onMouseEnter={(e) => {
-                const isActive = e.currentTarget.classList.contains("active");
-                if (!isActive) {
-                  e.currentTarget.style.color =
-                    theme === "dark" ? "#fff" : "#0f172a";
-                  e.currentTarget.style.background =
-                    theme === "dark"
-                      ? "rgba(255, 255, 255, 0.05)"
-                      : "rgba(0, 0, 0, 0.04)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                const isActive = e.currentTarget.classList.contains("active");
-                if (!isActive) {
-                  e.currentTarget.style.color =
-                    theme === "dark" ? "#cbd5e1" : "#64748b";
-                  e.currentTarget.style.background = "transparent";
-                }
-              }}
-            >
-              Reports
-            </NavLink>
-
-            <NavLink
-              to="/profile"
-              className={({ isActive }) =>
-                `px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                  isActive ? "active" : ""
-                }`
-              }
-              style={({ isActive }) => ({
-                color: isActive
-                  ? theme === "dark"
-                    ? "#fff"
-                    : "#0f172a"
-                  : theme === "dark"
-                  ? "#cbd5e1"
-                  : "#64748b",
-                background: isActive
-                  ? theme === "dark"
-                    ? "rgba(255, 255, 255, 0.05)"
-                    : "rgba(0, 0, 0, 0.04)"
-                  : "transparent",
-              })}
-              onMouseEnter={(e) => {
-                if (!e.currentTarget.classList.contains("active")) {
-                  e.currentTarget.style.color =
-                    theme === "dark" ? "#fff" : "#0f172a";
-                  e.currentTarget.style.background =
-                    theme === "dark"
-                      ? "rgba(255, 255, 255, 0.05)"
-                      : "rgba(0, 0, 0, 0.04)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!e.currentTarget.classList.contains("active")) {
-                  e.currentTarget.style.color =
-                    theme === "dark" ? "#cbd5e1" : "#64748b";
-                  e.currentTarget.style.background = "transparent";
-                }
-              }}
-            >
-              {t("nav.profile")}
-            </NavLink>
           </div>
 
           {/* Right Actions */}

@@ -84,69 +84,73 @@ const Landing = () => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14">
-            {/* Logo - Simplified */}
-            <Link to="/" className="flex items-center gap-2 group">
-              <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-                }}
-              >
-                <i className="fas fa-heartbeat text-white text-sm"></i>
-              </div>
-              <span
-                className="text-base font-bold tracking-tight"
-                style={{ color: theme === "dark" ? "#fff" : "#0f172a" }}
-              >
-                {t("common.appName")}
-              </span>
-            </Link>
+            {/* Logo and Navigation on Left */}
+            <div className="flex items-center gap-6">
+              <Link to="/" className="flex items-center gap-2 group">
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
+                  }}
+                >
+                  <i className="fas fa-heartbeat text-white text-sm"></i>
+                </div>
+                <span
+                  className="text-base font-bold tracking-tight"
+                  style={{ color: theme === "dark" ? "#fff" : "#0f172a" }}
+                >
+                  {t("common.appName")}
+                </span>
+              </Link>
 
-            {/* Center Navigation - Clean spacing */}
-            <div className="hidden md:flex items-center gap-1">
-              <a
-                href="#features"
-                className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
-                style={{
-                  color: theme === "dark" ? "#cbd5e1" : "#64748b",
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.color = theme === "dark" ? "#fff" : "#0f172a";
-                  e.target.style.background =
-                    theme === "dark"
-                      ? "rgba(255, 255, 255, 0.05)"
-                      : "rgba(0, 0, 0, 0.04)";
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.color =
-                    theme === "dark" ? "#cbd5e1" : "#64748b";
-                  e.target.style.background = "transparent";
-                }}
-              >
-                {t("nav.features")}
-              </a>
-              <a
-                href="#how-it-works"
-                className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
-                style={{
-                  color: theme === "dark" ? "#cbd5e1" : "#64748b",
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.color = theme === "dark" ? "#fff" : "#0f172a";
-                  e.target.style.background =
-                    theme === "dark"
-                      ? "rgba(255, 255, 255, 0.05)"
-                      : "rgba(0, 0, 0, 0.04)";
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.color =
-                    theme === "dark" ? "#cbd5e1" : "#64748b";
-                  e.target.style.background = "transparent";
-                }}
-              >
-                {t("nav.howItWorks")}
-              </a>
+              {/* Navigation Links */}
+              <div className="hidden md:flex items-center gap-1">
+                <a
+                  href="#features"
+                  className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
+                  style={{
+                    color: theme === "dark" ? "#cbd5e1" : "#64748b",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color =
+                      theme === "dark" ? "#fff" : "#0f172a";
+                    e.target.style.background =
+                      theme === "dark"
+                        ? "rgba(255, 255, 255, 0.05)"
+                        : "rgba(0, 0, 0, 0.04)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color =
+                      theme === "dark" ? "#cbd5e1" : "#64748b";
+                    e.target.style.background = "transparent";
+                  }}
+                >
+                  {t("nav.features")}
+                </a>
+                <a
+                  href="#how-it-works"
+                  className="px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200"
+                  style={{
+                    color: theme === "dark" ? "#cbd5e1" : "#64748b",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color =
+                      theme === "dark" ? "#fff" : "#0f172a";
+                    e.target.style.background =
+                      theme === "dark"
+                        ? "rgba(255, 255, 255, 0.05)"
+                        : "rgba(0, 0, 0, 0.04)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color =
+                      theme === "dark" ? "#cbd5e1" : "#64748b";
+                    e.target.style.background = "transparent";
+                  }}
+                >
+                  {t("nav.howItWorks")}
+                </a>
+              </div>
             </div>
 
             {/* Right Actions - Minimal & Organized */}

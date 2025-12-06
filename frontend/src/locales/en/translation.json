@@ -221,7 +221,6 @@
       "lastName": "Last Name",
       "emailAddress": "Email Address",
       "emailPlaceholder": "Enter email address",
-      "emailHint": "This is your primary login email",
       "phoneNumber": "Phone Number",
       "country": "Country",
       "countryPlaceholder": "United States",

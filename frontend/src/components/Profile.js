@@ -204,7 +204,7 @@ const Profile = () => {
               className="text-lg"
               style={{ color: theme === "dark" ? "#94a3b8" : "#64748b" }}
             >
-              Loading profile...
+              {t("profile.loadingProfile")}
             </div>
           </div>
         ) : error ? (
@@ -219,14 +219,13 @@ const Profile = () => {
                 className="text-3xl font-bold mb-2"
                 style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
               >
-                My Profile
+                {t("profile.title")}
               </h1>
               <p
                 className="text-lg"
                 style={{ color: theme === "dark" ? "#94a3b8" : "#64748b" }}
               >
-                Manage your account settings, preferences, and professional
-                information
+                {t("profile.subtitle")}
               </p>
             </div>
 
@@ -264,7 +263,8 @@ const Profile = () => {
                     className="text-2xl font-bold mb-2"
                     style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
                   >
-                    Dr. {userProfile.name || "John Dawson"}
+                    {t("profile.doctorTitle")}{" "}
+                    {userProfile.name || "John Dawson"}
                   </h2>
 
                   {/* Title */}
@@ -272,7 +272,7 @@ const Profile = () => {
                     className="text-lg font-semibold mb-1"
                     style={{ color: "#3b82f6" }}
                   >
-                    Board Certified Cardiologist
+                    {t("profile.jobTitle")}
                   </p>
 
                   {/* Verified Badge */}
@@ -294,7 +294,9 @@ const Profile = () => {
                         clipRule="evenodd"
                       />
                     </svg>
-                    <span className="font-semibold">Verified Professional</span>
+                    <span className="font-semibold">
+                      {t("profile.verifiedBadge")}
+                    </span>
                   </div>
 
                   {/* Stats Grid */}
@@ -481,7 +483,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          {t("profile.firstName")}
+                          {t("profile.form.firstName")}
                         </label>
                         <input
                           type="text"
@@ -519,7 +521,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          {t("profile.lastName")}
+                          {t("profile.form.lastName")}
                         </label>
                         <input
                           type="text"
@@ -533,7 +535,9 @@ const Profile = () => {
                           readOnly={!isEditing}
                           placeholder={
                             isEditing
-                              ? t("profile.placeholders.lastNameOptional")
+                              ? `${t("profile.form.lastName")} (${t(
+                                  "common.optional"
+                                )})`
                               : ""
                           }
                           className="w-full px-4 py-3 rounded-lg border"
@@ -566,7 +570,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          {t("profile.email")}
+                          {t("profile.form.emailAddress")}
                         </label>
                         <input
                           type="email"
@@ -577,7 +581,7 @@ const Profile = () => {
                           onChange={handleEditChange}
                           readOnly={!isEditing}
                           placeholder={
-                            isEditing ? t("profile.placeholders.email") : ""
+                            isEditing ? t("profile.form.emailPlaceholder") : ""
                           }
                           className="w-full px-4 py-3 rounded-lg border"
                           style={{
@@ -597,14 +601,6 @@ const Profile = () => {
                                 : "#64748b",
                           }}
                         />
-                        <p
-                          className="text-xs mt-1"
-                          style={{
-                            color: theme === "dark" ? "#64748b" : "#94a3b8",
-                          }}
-                        >
-                          {t("profile.emailHelper")}
-                        </p>
                       </div>
                       <div>
                         <label
@@ -613,7 +609,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          {t("profile.phone")}
+                          {t("profile.form.phoneNumber")}
                         </label>
                         <input
                           type="tel"
@@ -655,7 +651,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          {t("profile.country")}
+                          {t("profile.form.country")}
                         </label>
                         <input
                           type="text"
@@ -693,7 +689,7 @@ const Profile = () => {
                             color: theme === "dark" ? "#fff" : "#1e293b",
                           }}
                         >
-                          {t("profile.city")}
+                          {t("profile.form.city")}
                         </label>
                         <input
                           type="text"
@@ -705,7 +701,7 @@ const Profile = () => {
                           }
                           onChange={handleEditChange}
                           readOnly={!isEditing}
-                          placeholder={t("profile.city")}
+                          placeholder={t("profile.form.cityPlaceholder")}
                           className="w-full py-3 px-4 rounded-lg border"
                           style={{
                             background:
@@ -733,7 +729,7 @@ const Profile = () => {
                         className="block text-sm font-semibold mb-2"
                         style={{ color: theme === "dark" ? "#fff" : "#1e293b" }}
                       >
-                        {t("profile.bio")}
+                        {t("profile.form.professionalBio")}
                       </label>
                       <textarea
                         name="bio"
@@ -741,7 +737,7 @@ const Profile = () => {
                         onChange={handleEditChange}
                         readOnly={!isEditing}
                         placeholder={
-                          isEditing ? t("profile.placeholders.bio") : ""
+                          isEditing ? t("profile.form.bioPlaceholder") : ""
                         }
                         rows={4}
                         className="w-full px-4 py-3 rounded-lg border resize-none"

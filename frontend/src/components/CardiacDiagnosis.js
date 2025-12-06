@@ -103,12 +103,6 @@ const CardiacDiagnosis = () => {
   };
 
   const handleFile = (file) => {
-    // Validate file size (50MB max)
-    if (file.size > 50 * 1024 * 1024) {
-      console.error("File size exceeds 50MB limit");
-      return;
-    }
-
     // Validate file type
     const validTypes = [
       "image/png",
@@ -121,7 +115,10 @@ const CardiacDiagnosis = () => {
     const validExts = ["png", "jpg", "jpeg", "tiff", "tif", "dcm", "dicom"];
 
     if (!validTypes.includes(file.type) && !validExts.includes(fileExt)) {
-      alert(t("cardiacDiagnosis.uploadSection.errors.fileType"));
+      setErrorMessage(
+        "Invalid file type. Please upload a valid cardiac scan image (PNG, JPEG, TIFF, or DICOM format)."
+      );
+      setShowErrorModal(true);
       return;
     }
 

@@ -11,7 +11,8 @@ const connectDB = require("./config/dbConn");
 const mongoose = require("mongoose");
 const path = require("path");
 
-app.use(express.json());
+app.use(express.json({ limit: "500mb" }));
+app.use(express.urlencoded({ limit: "500mb", extended: true }));
 app.use(logger);
 app.use(cookieParser());
 app.use(cors(corsOptions));

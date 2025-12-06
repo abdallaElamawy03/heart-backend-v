@@ -9,11 +9,15 @@ const cors = require("cors");
 const PORT = process.env.PORT || 3500;
 const connectDB = require("./config/dbConn");
 const mongoose = require("mongoose");
+const path = require("path");
 
 app.use(express.json());
 app.use(logger);
 app.use(cookieParser());
 app.use(cors(corsOptions));
+
+// Serve uploaded images
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 console.log(process.env.NODE_ENV);
 

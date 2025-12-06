@@ -1,8 +1,89 @@
 const Report = require("../models/Report");
 const User = require("../models/User");
 const asyncHandler = require("express-async-handler");
+const { getAIModel } = require("../utils/aiModel");
+const imageProcessor = require("../utils/imageProcessor");
 
-//@desc Create new report (AI Analysis)
+//@desc Analyze X-ray with AI
+//@route POST /reports/analyze
+//@access Private
+const analyzeXray = asyncHandler(async (req, res) => {
+  const username = req.user;
+
+  // Check if file was uploaded
+  if (!req.file) {
+    return res.status(400).json({ message: "No image file provided" });
+  }
+
+  try {
+    // Validate image
+    await imageProcessor.validateImage(req.file);
+
+    // Get patient data from request
+    const { patientName, age, gender, scanType, clinicalNotes, history } =
+      req.body;
+
+    // Validate required fields
+    if (!patientName || !age || !gender || !scanType) {
+      return res.status(400).json({
+        message: "Patient name, age, gender, and scan type are required",
+      });
+    }
+
+    // Process image
+    const { processedImage, metadata } =
+      await imageProcessor.processForAnalysis(req.file.buffer);
+
+    // Save original image
+    const filename = `xray_${Date.now()}_${req.file.originalname}`;
+    const savedImage = await imageProcessor.saveImage(
+      req.file.buffer,
+      filename,
+      "uploads"
+    );
+
+    // Prepare patient data for AI
+    const patientData = {
+      age: parseInt(age),
+      gender,
+      scanType,
+      history: history ? history.split(",").map((h) => h.trim()) : [],
+    };
+
+    // Add realistic processing delay (2-4 seconds)
+    const delay = 2000 + Math.random() * 2000;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+
+    // Get AI model and analyze
+    const aiModel = getAIModel();
+    const analysisResult = await aiModel.analyzeXray(
+      processedImage,
+      patientData
+    );
+
+    // Return analysis results
+    res.json({
+      success: true,
+      analysis: analysisResult.analysis,
+      imageUrl: savedImage.url,
+      imageMetadata: metadata,
+      patientInfo: {
+        patientName,
+        age: parseInt(age),
+        gender,
+        scanType,
+      },
+    });
+  } catch (error) {
+    console.error("Error analyzing X-ray:", error);
+    res.status(500).json({
+      message: "Failed to analyze X-ray",
+      error: error.message,
+    });
+  }
+});
+
+//@desc Create new report (Save AI Analysis)
 //@route POST /reports
 //@access Private
 const createReport = asyncHandler(async (req, res) => {
@@ -191,6 +272,7 @@ const getUserStats = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  analyzeXray,
   createReport,
   getUserReports,
   getReport,

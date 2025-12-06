@@ -4,7 +4,7 @@ import useAuth from "../hooks/useAuth";
 import useTheme from "../hooks/useTheme";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import { useState, useEffect } from "react";
-import { getRandomAnalysisResult } from "../utils/dummyData";
+import { getRandomAnalysisResult } from "../utils/data";
 import "./App.css";
 
 const CardiacDiagnosis = () => {

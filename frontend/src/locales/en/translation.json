@@ -1,0 +1,365 @@
+{
+  "common": {
+    "appName": "CardioAI",
+    "welcome": "Welcome",
+    "back": "Back",
+    "signIn": "Login",
+    "signUp": "Get Started",
+    "logout": "Logout",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  },
+  "nav": {
+    "features": "Features",
+    "howItWorks": "How It Works",
+    "dashboard": "Dashboard",
+    "soilAnalysis": "Soil Analysis",
+    "diagnosis": "Diagnosis",
+    "cardiacDiagnosis": "Cardiac Diagnosis",
+    "community": "Community",
+    "profile": "Profile"
+  },
+  "landing": {
+    "hero": {
+      "title": "AI-Powered",
+      "titleHighlight": "Heart Disease",
+      "titleEnd": "Diagnosis",
+      "subtitle": "Upload X-ray images and patient data for instant AI-assisted diagnosis with 98.7% accuracy. Early detection saves lives."
+    },
+    "badges": {
+      "fdaCleared": "FDA Cleared",
+      "hipaaCompliant": "HIPAA Compliant",
+      "resultsTime": "Results in under 5 minutes"
+    },
+    "diagnosis": {
+      "result": "AI Diagnosis : Normal"
+    },
+    "features": {
+      "title": "Advanced AI Diagnostic Features",
+      "subtitle": "Our platform combines multiple AI models to provide comprehensive cardiac health assessment",
+      "aiImageAnalysis": {
+        "title": "AI Image Analysis",
+        "description": "Detect anomalies in X-ray, MRI, and CT scans with deep learning algorithms trained on over 500,000 cardiac images."
+      },
+      "vitalSignsPrediction": {
+        "title": "Vital Signs Prediction",
+        "description": "Predict potential cardiovascular events by analyzing ECG, blood pressure, cholesterol levels, and other vital signs."
+      },
+      "nlpClinicalNotes": {
+        "title": "NLP Clinical Notes",
+        "description": "Extract insights from doctor's notes, patient history, and clinical reports using natural language processing."
+      }
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "subtitle": "Four simple steps to get AI-powered cardiac diagnosis",
+      "steps": {
+        "uploadData": {
+          "title": "Upload Data",
+          "description": "Securely upload medical images and patient health data through our encrypted portal."
+        },
+        "aiAnalysis": {
+          "title": "AI Analysis",
+          "description": "Our advanced AI models analyze your data using state-of-the-art deep learning algorithms."
+        },
+        "getResults": {
+          "title": "Get Results",
+          "description": "Receive comprehensive diagnostic results with confidence scores in under 5 minutes."
+        },
+        "consultDoctor": {
+          "title": "Consult Doctor",
+          "description": "Share AI-assisted diagnosis with your healthcare provider for expert consultation."
+        }
+      }
+    }
+  },
+  "theme": {
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "mobile": {
+    "language": "Language"
+  },
+  "login": {
+    "title": "Welcome Back",
+    "subtitle": "Sign in to your CardioAI account to access the platform. Don't have an account?",
+    "requestAccess": "Request access",
+    "emailAddress": "Email Address",
+    "emailPlaceholder": "Enter your email address",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "rememberMe": "Remember me",
+    "forgotPassword": "Forgot password?",
+    "signIn": "Sign In",
+    "healthcareProvider": "Are you a healthcare provider?",
+    "institutionalAccess": "Contact us for institutional access",
+    "errors": {
+      "noServerResponse": "No Server Response",
+      "missingCredentials": "Missing Username or Password",
+      "unauthorized": "Unauthorized",
+      "loginFailed": "Login Failed"
+    }
+  },
+  "register": {
+    "title": "Create your account",
+    "subtitle": "Join the future of farming today",
+    "username": "Username",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "phoneNumber": "Phone Number",
+    "country": "Country",
+    "city": "City / Governorate",
+    "selectCountry": "Select a country",
+    "selectCity": "Select city/governorate",
+    "createAccount": "Create Account",
+    "alreadyHaveAccount": "Already have an account?",
+    "instructions": {
+      "username": "4 to 24 characters. Must begin with a letter. Letters, numbers, underscores, hyphens allowed.",
+      "password": "8 to 24 characters. Must include uppercase and lowercase letters, a number and a special character.",
+      "confirmPassword": "Must match the password input field."
+    },
+    "errors": {
+      "noServerResponse": "No Server Response",
+      "usernameTaken": "Username Taken",
+      "registrationFailed": "Registration Failed"
+    }
+  },
+  "dashboard": {
+    "welcomeBack": "Welcome back,",
+    "farmer": "Farmer!",
+    "subtitle": "Here's your farm overview for today",
+    "stats": {
+      "soilAnalyses": "Soil Analyses",
+      "plantDiagnoses": "Plant Diagnoses",
+      "communityPosts": "Community Posts",
+      "cropsMonitored": "Crops Monitored",
+      "thisMonth": "this month"
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "soilAnalysis": {
+        "title": "New Soil Analysis",
+        "description": "Test your soil health"
+      },
+      "plantDiagnosis": {
+        "title": "Diagnose Plant",
+        "description": "Check for diseases"
+      },
+      "community": {
+        "title": "Community Forum",
+        "description": "Connect with farmers"
+      },
+      "profile": {
+        "title": "My Profile",
+        "description": "View your profile"
+      }
+    },
+    "recentActivity": {
+      "title": "Recent Activity",
+      "soilCompleted": "Soil analysis completed",
+      "communityPost": "New community post",
+      "diseaseDiagnosed": "Plant disease diagnosed",
+      "cropRecommendation": "Crop recommendation received"
+    },
+    "weatherWidget": {
+      "title": "Today's Weather",
+      "temperature": "Temperature",
+      "humidity": "Humidity",
+      "wind": "Wind"
+    }
+  },
+  "soilAnalysis": {
+    "title": "Soil Analysis",
+    "subtitle": "Get detailed insights about your soil health and personalized crop recommendations.",
+    "form": {
+      "ph": "PH",
+      "moisture": "Moisture",
+      "nitrogen": "Nitrogen",
+      "phosphorus": "Phosphorus",
+      "potassium": "Potassium",
+      "analyzeButton": "Analyze Soil",
+      "analyzing": "Analyzing..."
+    },
+    "info": {
+      "title": "Why Soil Analysis Matters",
+      "items": [
+        "Optimizes crop yield and quality",
+        "Prevents nutrient deficiencies",
+        "Reduces fertilizer waste",
+        "Improves soil health over time"
+      ]
+    },
+    "tips": {
+      "title": "Analysis Tips",
+      "items": [
+        "Collect samples from multiple locations",
+        "Test at the same depth (6-8 inches)",
+        "Avoid recently fertilized areas",
+        "Perform analysis before planting season"
+      ]
+    },
+    "errors": {
+      "fillAllFields": "Please fill in all fields"
+    },
+    "results": {
+      "noAnalysis": "No Analysis Yet",
+      "submitPrompt": "Submit your soil data to get recommendations.",
+      "complete": "Analysis Complete!",
+      "submittedData": "Submitted Data:",
+      "newAnalysis": "New Analysis"
+    }
+  },
+  "plantDiagnosis": {
+    "title": "Plant Disease Diagnosis",
+    "subtitle": "Upload images of your plants and describe symptoms for AI-powered disease identification",
+    "uploadSection": {
+      "title": "Upload Plant Image",
+      "clickToUpload": "Click to upload plant image",
+      "fileTypes": "PNG, JPG, JPEG up to 10MB",
+      "changeImage": "Change Image"
+    },
+    "symptomsSection": {
+      "title": "Select Symptoms",
+      "description": "Choose all symptoms that apply to your plant"
+    },
+    "symptoms": {
+      "yellowLeaves": "Yellow Leaves",
+      "spots": "Spots on Leaves",
+      "wilting": "Wilting",
+      "stuntedGrowth": "Stunted Growth",
+      "mold": "Mold/Fungus",
+      "leafCurling": "Leaf Curling",
+      "rootRot": "Root Rot",
+      "discoloration": "Discoloration",
+      "holes": "Holes in Leaves",
+      "droppingLeaves": "Dropping Leaves"
+    },
+    "buttons": {
+      "diagnose": "Diagnose Plant",
+      "diagnosing": "Diagnosing...",
+      "newDiagnosis": "New Diagnosis"
+    },
+    "results": {
+      "title": "Diagnosis Results",
+      "disease": "Disease Identified",
+      "confidence": "Confidence",
+      "treatment": "Treatment",
+      "prevention": "Prevention Tips"
+    },
+    "errors": {
+      "uploadImage": "Please upload a plant image",
+      "selectSymptoms": "Please select at least one symptom",
+      "fileSizeLimit": "File size should not exceed 10MB",
+      "fileTypeError": "Please upload PNG, JPG, or JPEG images only"
+    }
+  },
+  "community": {
+    "title": "Community",
+    "postComposer": {
+      "placeholder": "Share your farming experience, ask questions, or post updates...",
+      "photo": "📷 Photo",
+      "video": "🎥 Video",
+      "post": "Post",
+      "posting": "Posting..."
+    },
+    "posts": {
+      "loading": "Loading posts...",
+      "noPosts": "No posts yet.",
+      "likes": "likes",
+      "comments": "comments"
+    },
+    "sidebar": {
+      "nearbyFarmers": "Nearby Farmers",
+      "comingSoon": "Coming soon...",
+      "communityStats": "Community Stats",
+      "activeFarmers": "Active Farmers",
+      "postsToday": "Posts Today",
+      "totalPosts": "Total Posts"
+    },
+    "errors": {
+      "postRequired": "Post title is required!",
+      "postFailed": "Failed to add post. Please try again."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "memberSince": "Member since",
+    "stats": {
+      "soilAnalyses": "Soil Analyses",
+      "diagnoses": "Diagnoses",
+      "communityPosts": "Community Posts",
+      "yearsFarming": "Years Farming"
+    },
+    "sections": {
+      "currentCrops": "Current Crops",
+      "recentActivity": "Recent Activity",
+      "settings": "Settings"
+    },
+    "activity": {
+      "soilCompleted": "Completed soil analysis",
+      "communityPost": "Posted in community",
+      "diseaseDiagnosed": "Diagnosed plant disease",
+      "sharedTips": "Shared farming tips"
+    },
+    "cropStatus": {
+      "active": "Active",
+      "harvesting": "Harvesting",
+      "growing": "Growing"
+    }
+  },
+  "cardiacDiagnosis": {
+    "title": "Cardiac Diagnosis",
+    "subtitle": "Upload medical images for AI-powered cardiac analysis",
+    "uploadSection": {
+      "title": "Upload Medical Image",
+      "dragDrop": "Drag & drop medical image here",
+      "or": "or",
+      "browse": "Browse Files",
+      "supportedFormats": "Supported: DICOM, JPEG, PNG, TIFF (Max 50MB)",
+      "analyzing": "Analyzing image...",
+      "uploadAnother": "Upload Another",
+      "errors": {
+        "fileSize": "File size exceeds 50MB limit",
+        "fileType": "Invalid file type. Please upload DICOM, JPEG, PNG, or TIFF files.",
+        "uploadFailed": "Upload failed. Please try again."
+      }
+    },
+    "imagePreview": {
+      "title": "Image Preview",
+      "noImage": "No image uploaded yet"
+    },
+    "patientInfo": {
+      "title": "Patient Information",
+      "age": "Age",
+      "agePlaceholder": "Enter patient age",
+      "gender": "Gender",
+      "selectGender": "Select gender",
+      "male": "Male",
+      "female": "Female",
+      "scanType": "Scan Type",
+      "selectScanType": "Select scan type",
+      "xRay": "X-Ray",
+      "ecg": "ECG",
+      "mri": "MRI",
+      "ctScan": "CT Scan",
+      "clinicalNotes": "Clinical Notes (Optional)",
+      "clinicalNotesPlaceholder": "Enter any relevant clinical information...",
+      "analyzeButton": "Analyze with AI"
+    },
+    "results": {
+      "title": "Diagnosis Results",
+      "diagnosis": "Diagnosis",
+      "confidence": "Confidence",
+      "noResults": "Upload an image and click 'Analyze with AI' to see results."
+    },
+    "previousScans": {
+      "title": "Previous Scans",
+      "viewDetails": "View Details",
+      "noScans": "No previous scans available"
+    }
+  }
+}
